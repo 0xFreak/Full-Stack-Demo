@@ -43,6 +43,14 @@ def health():
 
 
 # ---- Todos (Postgres: relational example) ----
+
+@app.get('/api/todos/{todo_id}', response_model=schemas.TodoOut)
+def get_todo(todo_id:int, db:Session=Depends(get_db)):
+    todo = db.query(models.Todo).filter(models.Todo.id == todo_id).first()
+    if not(todo):
+        raise HTTPException(404,'Todo not found')
+    return todo
+
 @app.get("/api/todos", response_model=list[schemas.TodoOut])
 def list_todos(db: Session = Depends(get_db)):
     return db.query(models.Todo).order_by(models.Todo.id.desc()).all()
